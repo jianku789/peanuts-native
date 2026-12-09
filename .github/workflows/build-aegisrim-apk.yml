@@ -1,0 +1,188 @@
+# 13 Sentinels: Aegis Rim (Asian release, 01008D7016438000) APK, built on a GitHub-hosted Linux runner: the launcher with the game's profile
+# compiled in (dm/games/01008D7016438000) and, in the `apk` job, the real on-device packer (Prepare on the phone).
+#
+# Two artifacts come out of a run:
+#   nxnative-android-aegisrim-<run>        the app with the on-device packer: pick the dump folder on the phone and let Prepare run (android/README.md)
+#   nxnative-android-aegisrim-lite-<run>   -PnxPackEngine=fake, no packer, plays a pack made on a PC (scripts/pack_android.py) and pushed to the phone
+#
+# Both install as dev.nxnative.android.aegisrim, signed with the debug key, debug buildable: they install beside the release app and leave
+# its data alone. Nothing of a game is in this repository or in the artifacts: the pack is made from the user's own dump, on the phone or on a PC.
+#
+# The `apk` job is -PnxApp=peanuts -PnxAppId=aegisrim: Prepare imports the dump and reads the firmware fonts through the importer library
+# (build.gradle adds nximport only for nxApp=peanuts), so a plain -PnxApp=aegisrim build shows "the importer is not in this build" and cannot build.
+# The `apk-lite` job is -PnxApp=aegisrim: it only plays a pack made elsewhere and needs no importer.
+name: 13 Sentinels Aegis Rim (Asia) APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      games:
+        description: 'Title IDs whose host and profile the APK carries, comma separated'
+        required: false
+        default: '01008D7016438000'
+      app:
+        description: 'App suffix: dev.nxnative.android.<suffix>'
+        required: false
+        default: 'aegisrim'
+  push:
+    branches: [main]
+    paths:
+      - 'dm/games/01008D7016438000/**'
+      - 'android/**'
+      - 'dm/host/**'
+      - 'dm/gfx/**'
+      - 'dm/peanuts/**'
+      - 'peanuts/scripts/ondevice-stage.sh'
+      - '.github/workflows/build-aegisrim-apk.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aegisrim-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  GAMES: ${{ inputs.games || '01008D7016438000' }}
+  APP: ${{ inputs.app || 'aegisrim' }}
+  NDK_VERSION: 28.2.13676358
+
+jobs:
+  # The real thing: the APK that prepares the game on the phone.
+  apk:
+    name: APK with the on-device packer
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.14'
+
+      - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: The packages the tools import
+        run: python -m pip install --disable-pip-version-check -r .github/requirements/lint.txt
+
+      # JDK 21 for Gradle (compileSdk 36), the NDK android/app/build.gradle pins, zsh for android/ondevice/build.sh, cmake and ninja for the C parts
+      - name: Android SDK, NDK, JDK and the stage's tools
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq zsh ninja-build cmake curl git >/dev/null
+          export ANDROID_HOME="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install \
+            "platforms;android-36" "build-tools;36.0.0" "platform-tools" "ndk;${NDK_VERSION}" >/dev/null
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/${NDK_VERSION}" >> "$GITHUB_ENV"
+          echo "JAVA_HOME=${JAVA_HOME_21_X64:-$JAVA_HOME}" >> "$GITHUB_ENV"
+          echo "$JAVA_HOME_21_X64/bin" >> "$GITHUB_PATH"
+          java -version 2>&1 | head -2
+          ls "$ANDROID_NDK_HOME" >/dev/null && echo "NDK ok"
+
+      - name: Cache the stage (embedded CPython, translator, SPIRV-Tools, the C decoders)
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/nxstage/stage
+          key: nxstage-${{ runner.os }}-${{ hashFiles('android/ondevice/build.sh', 'dm/gfx/tools/dmsh_xlate_android/build.sh', 'dm/gfx/tools/build_spirv_tools.sh', 'dm/third_party/zstd-zbic/build.sh', 'dm/peanuts/pack_worker/build.sh') }}
+
+      - name: The stage android/ondevice/build.sh makes
+        run: |
+          set -euo pipefail
+          if [ -f "$RUNNER_TEMP/nxstage/stage/lib/libdmsh_xlate.so" ]; then
+            echo "the stage came from the cache"
+          else
+            zsh peanuts/scripts/ondevice-stage.sh "$RUNNER_TEMP/nxstage" all
+          fi
+          ls -l "$RUNNER_TEMP/nxstage/stage/lib"
+
+      - name: The APK
+        run: |
+          set -euo pipefail
+          echo "sdk.dir=$ANDROID_HOME" > android/app/local.properties
+          cd android/app
+          ./gradlew --no-daemon apk \
+            -PnxPackStage="$RUNNER_TEMP/nxstage/stage" \
+            -PnxGames="$GAMES" \
+            -PnxApp=peanuts -PnxAppId="$APP" -PnxLabel="Peanuts Native 13 Sentinels (Asia)" \
+            2>&1 | tee "$RUNNER_TEMP/apk.log"
+          ls -l out/
+
+      - name: Upload the APK
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nxnative-android-${{ env.APP }}-${{ github.run_number }}
+          path: android/app/out/*.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: The log, when the build stops
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: apk-log-${{ github.run_number }}
+          path: |
+            ${{ runner.temp }}/apk.log
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # The same launcher without the on-device packer: quick, and enough to play a pack made on a PC (scripts/pack_android.py).
+  apk-lite:
+    name: APK without the on-device packer (-PnxPackEngine=fake)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.14'
+
+      - name: The packages the tools import
+        run: python -m pip install --disable-pip-version-check -r .github/requirements/lint.txt
+
+      - name: Android SDK, NDK and JDK
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          export ANDROID_HOME="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install \
+            "platforms;android-36" "build-tools;36.0.0" "platform-tools" "ndk;${NDK_VERSION}" >/dev/null
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/${NDK_VERSION}" >> "$GITHUB_ENV"
+          echo "JAVA_HOME=${JAVA_HOME_21_X64:-$JAVA_HOME}" >> "$GITHUB_ENV"
+          echo "$JAVA_HOME_21_X64/bin" >> "$GITHUB_PATH"
+          java -version 2>&1 | head -2
+
+      - name: The APK
+        run: |
+          set -euo pipefail
+          echo "sdk.dir=$ANDROID_HOME" > android/app/local.properties
+          cd android/app
+          ./gradlew --no-daemon apk \
+            -PnxPackEngine=fake \
+            -PnxGames="$GAMES" \
+            -PnxApp="$APP" -PnxAppId="$APP" -PnxLabel="Peanuts Native 13 Sentinels (Asia)" \
+            2>&1 | tee "$RUNNER_TEMP/apk-lite.log"
+          ls -l out/
+
+      - name: Upload the APK
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nxnative-android-${{ env.APP }}-lite-${{ github.run_number }}
+          path: android/app/out/*.apk
+          if-no-files-found: error
+          retention-days: 30
