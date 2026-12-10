@@ -1,5 +1,7 @@
-# 13 Sentinels: Aegis Rim (Asian release, 01008D7016438000) APK, built on a GitHub-hosted Linux runner: the launcher with the game's profile
-# compiled in (dm/games/01008D7016438000) and, in the `apk` job, the real on-device packer (Prepare on the phone).
+# 13 Sentinels: Aegis Rim (Asian release, 01008D7016438000) APK, built on a GitHub-hosted Linux runner: the launcher with the games
+# android/app/gradle.properties' nxGames lists (01008D7016438000 among them since its Android run) and, in the `apk` job, the real
+# on-device packer (Prepare on the phone). No -PnxGames here: that would replace the list with the games given, and the launcher would
+# then show every other title "Not Supported Yet" (BuildConfig.NX_PROFILES).
 #
 # Two artifacts come out of a run:
 #   nxnative-android-aegisrim-<run>        the app with the on-device packer: pick the dump folder on the phone and let Prepare run (android/README.md)
@@ -16,10 +18,6 @@ name: 13 Sentinels Aegis Rim (Asia) APK
 on:
   workflow_dispatch:
     inputs:
-      games:
-        description: 'Title IDs whose host and profile the APK carries, comma separated'
-        required: false
-        default: '01008D7016438000'
       app:
         description: 'App suffix: dev.nxnative.android.<suffix>'
         required: false
@@ -47,7 +45,6 @@ defaults:
     shell: bash
 
 env:
-  GAMES: ${{ inputs.games || '01008D7016438000' }}
   APP: ${{ inputs.app || 'aegisrim' }}
   NDK_VERSION: 28.2.13676358
 
@@ -113,7 +110,6 @@ jobs:
           cd android/app
           ./gradlew --no-daemon apk \
             -PnxPackStage="$RUNNER_TEMP/nxstage/stage" \
-            -PnxGames="$GAMES" \
             -PnxApp=peanuts -PnxAppId="$APP" -PnxLabel="Peanuts Native 13 Sentinels (Asia)" \
             2>&1 | tee "$RUNNER_TEMP/apk.log"
           ls -l out/
@@ -174,7 +170,6 @@ jobs:
           cd android/app
           ./gradlew --no-daemon apk \
             -PnxPackEngine=fake \
-            -PnxGames="$GAMES" \
             -PnxApp="$APP" -PnxAppId="$APP" -PnxLabel="Peanuts Native 13 Sentinels (Asia)" \
             2>&1 | tee "$RUNNER_TEMP/apk-lite.log"
           ls -l out/

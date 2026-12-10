@@ -1,6 +1,6 @@
 # 13 Sentinels: Aegis Rim, Asian release (`01008D7016438000`)
 
-Base game 1.00 (v0), SDK 11.4.3: the Japanese / Korean / Chinese cartridge and eShop release, under its own title ID. Vanillaware's own engine on NVN, as in the western release ([01003FC01670C000](../01003FC01670C000/README.md)), whose note covers the engine. Modules `main`, `subsdk0` (NintendoSDK_movie 11.4.3) and `sdk`. `subsdk0` and `sdk` are the western builds; `main` (`31194702…`) is not the western 1.10's (`4b632573…`), so the NSP script's lookup by main build ([`same_build`](../../../scripts/build_ipa_from_nsp.py)) does not find the western profile for it. Plays on the Mac from the base NSP alone (packed with `--platform mac`): 60 fps with sound, saving and loading (PR #161). Not tested on the iPhone.
+Base game 1.00 (v0), SDK 11.4.3: the Japanese / Korean / Chinese cartridge and eShop release, under its own title ID. Vanillaware's own engine on NVN, as in the western release ([01003FC01670C000](../01003FC01670C000/README.md)), whose note covers the engine. Modules `main`, `subsdk0` (NintendoSDK_movie 11.4.3) and `sdk`. `subsdk0` and `sdk` are the western builds; `main` (`31194702…`) is not the western 1.10's (`4b632573…`), so the NSP script's lookup by main build ([`same_build`](../../../scripts/build_ipa_from_nsp.py)) does not find the western profile for it. Plays on the Mac from the base NSP alone (packed with `--platform mac`): 60 fps with sound, saving and loading (PR #161). Not tested on the iPhone. On Android it plays from the base NSP alone too: the APK from [`.github/workflows/build-aegisrim-apk.yml`](../../../.github/workflows/build-aegisrim-apk.yml) (`-PnxApp=peanuts -PnxAppId=aegisrim`, the generic host and the on-device packer) packs it in 43 s (`751` shaders, `13기병방위권 is ready to play`) and runs it at 60 fps with sound on an iPlay 70 mini Ultra (SM7675, Android 14, 2560×1600, Turnip T30): title, the opening cutscene with its Chinese subtitles, the story map and a battle wave, 16.7 ms frames, 1.9–4.3 ms GPU, 2.9 GB of game memory, 61–77 °C. The only `[RED]` lines are the Mac-only `mtl_*` "not yet on Android" notices [TESTING.md](../../../android/TESTING.md) lists as expected.
 
 ## What it needs
 
@@ -25,6 +25,8 @@ Nothing: no host change was needed.
 ## Open
 
 - Not tested on the iPhone.
+- On Android, run only on Turnip T30 so far: the system driver and another Turnip build are not run yet.
+- On Android, saving and loading were not reached yet (the run went title, opening, story map, a battle wave).
 - `pso_manifest.tsv` is not recorded yet (no prewarm).
 - Only the base game was packed; no update is known.
 - Whether the western base game's own `main` (v0) is this build was not checked; the western profile registers only its 1.10.
