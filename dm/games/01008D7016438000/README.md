@@ -1,15 +1,16 @@
 # 13 Sentinels: Aegis Rim, Asian release (`01008D7016438000`)
 
-Base game 1.00 (v0), SDK 11.4.3: the Japanese / Korean / Chinese cartridge and eShop release, under its own title ID. Vanillaware's own engine on NVN, as in the western release ([01003FC01670C000](../01003FC01670C000/README.md)), whose note covers the engine. Modules `main`, `subsdk0` (NintendoSDK_movie 11.4.3) and `sdk`. `subsdk0` and `sdk` are the western builds; `main` (`31194702…`) is not the western 1.10's (`4b632573…`), so the NSP script's lookup by main build ([`same_build`](../../../scripts/build_ipa_from_nsp.py)) does not find the western profile for it. Plays on the Mac from the base NSP alone (packed with `--platform mac`): 60 fps with sound, saving and loading (PR #161). Not tested on the iPhone. On Android it plays from the base NSP alone too: the APK from [`.github/workflows/build-aegisrim-apk.yml`](../../../.github/workflows/build-aegisrim-apk.yml) (`-PnxApp=peanuts -PnxAppId=aegisrim`, the generic host and the on-device packer) packs it in 43 s (`751` shaders, `13기병방위권 is ready to play`) and runs it at 60 fps with sound on an iPlay 70 mini Ultra (SM7675, Android 14, 2560×1600, Turnip T30): title, the opening cutscene with its Chinese subtitles, the story map and a battle wave, 16.7 ms frames, 1.9–4.3 ms GPU, 2.9 GB of game memory, 61–77 °C. The only `[RED]` lines are the Mac-only `mtl_*` "not yet on Android" notices [TESTING.md](../../../android/TESTING.md) lists as expected. The APK that carries the library's usual list (`nxGames` in [`android/app/gradle.properties`](../../../android/app/gradle.properties), which now includes this title, so 154 profiles) packs and runs it the same way, and its library shows `FINAL FANTASY RESONANCE` (`0100B8A026F14000`) as `Build needed` instead of `Not Supported Yet`.
+Base game 1.00 (v0), SDK 11.4.3: the Japanese / Korean / Chinese cartridge and eShop release, under its own title ID. Vanillaware's own engine on NVN, as in the western release ([01003FC01670C000](../01003FC01670C000/README.md)), whose note covers the engine. Modules `main`, `subsdk0` (NintendoSDK_movie 11.4.3) and `sdk`. `subsdk0` and `sdk` are the western builds; `main` (`31194702…`) is not the western 1.10's (`4b632573…`), so the NSP script's lookup by main build ([`same_build`](../../../scripts/build_ipa_from_nsp.py)) does not find the western profile for it. Plays on the Mac from the base NSP alone (packed with `--platform mac`): 60 fps with sound, saving and loading (PR #161). Not tested on the iPhone. On Android it plays from the base NSP alone too: the APK from [`.github/workflows/build-aegisrim-apk.yml`](../../../.github/workflows/build-aegisrim-apk.yml) (`-PnxApp=peanuts -PnxAppId=aegisrim`, the generic host and the on-device packer) packs it in 43 s (`751` shaders, `13기병방위권 is ready to play`) and runs it at 60 fps with sound on an iPlay 70 mini Ultra (SM7675, Android 14, 2560×1600, Turnip T30): title, the opening cutscene with its Chinese subtitles, the story map and a battle wave, 16.7 ms frames, 1.9–4.3 ms GPU, 2.9 GB of game memory, 61–77 °C. The only `[RED]` lines are the Mac-only `mtl_*` "not yet on Android" notices [TESTING.md](../../../peanuts-docs/development/android/TESTING.md) lists as expected. The APK that carries the library's usual list (`nxGames` in [`android/app/gradle.properties`](../../../android/app/gradle.properties), which now includes this title, so 154 profiles) packs and runs it the same way, and its library shows `FINAL FANTASY RESONANCE` (`0100B8A026F14000`) as `Build needed` instead of `Not Supported Yet`.
 
 ## What it needs
 
 | Setting | Where | Why |
 |---|---|---|
-| `alloc_big_align on` | [`game.tsv`](game.tsv) | the engine's ring heaps are cut from a memory pool at 64 KB alignment; without it they do not fit the pool ([the western note, Memory](../01003FC01670C000/README.md#memory)) |
 | 4 GB layout: `mem_reserve 0x100000000`, `mem_alias 0x10000000`, `mem_stack 0x10000000`, `app_pool 0xCD500000` | `game.tsv` | as the western profile: no system resource in the NPDM, the game sets a heap |
 | `sys_resource 0x0` | `game.tsv` | the NPDM declares no system resource (the NSP script writes it from the NPDM) |
-| `depth_mode zero` | `game.tsv` | the game sets the near = 0 depth mode, so the pipeline bases made before it runs (the NSP script's Mac prebuild, and a [pipeline archive made offline](../../../docs/development.md#the-pipeline-archive-made-offline) for the iPhone when one is built with `DM_PSO_GPUS`) take its vertex shaders' `main0_z` entries (the host itself follows the mode the game sets) |
+| `depth_mode zero` | `game.tsv` | the game sets the near = 0 depth mode, so the pipeline bases made before it runs (the NSP script's Mac prebuild, and a [pipeline archive made offline](../../../peanuts-docs/development/development.md#the-pipeline-archive-made-offline) for the iPhone when one is built with `DM_PSO_GPUS`) take its vertex shaders' `main0_z` entries (the host itself follows the mode the game sets) |
+
+The 64 KB alignment of large allocations that the engine's ring heaps need is the host's default for every game since #2073 (`dm/host/sa_align.h`), so the profile no longer sets `alloc_big_align`.
 
 No `patches.py`, no `sdk_patches.py` cut for its `sdk` build (`2d369d99…`), no `pad_layout` (the iPhone pad starts in the 2D layout). The rest of the profile is the NSP script's provisional one.
 
@@ -21,6 +22,12 @@ No `patches.py`, no `sdk_patches.py` cut for its `sdk` build (`2d369d99…`), no
 ## Found on this game
 
 Nothing: no host change was needed.
+
+## Android validation
+
+- **AYANEO Pocket S2 (Snapdragon G3 Gen 3 / Adreno 750, 8 GB, Android 14), 2026-12-05:** a source-built Peanuts Native 0.1.11 Usagi test app completed the base-game build with Turnip T30 26.3.0.
+- The game reached its title screen. The runtime recorded 300 frames at about 62 displayed FPS, with 0 failed graphics or compute pipelines and a 2,844 MiB process footprint in the final window.
+- The system GPU driver, story progression, combat and save/load on Android remain unchecked.
 
 ## Open
 

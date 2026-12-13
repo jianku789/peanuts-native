@@ -91,7 +91,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ${{ runner.temp }}/nxstage/stage
-          key: nxstage-${{ runner.os }}-${{ hashFiles('android/ondevice/build.sh', 'dm/gfx/tools/dmsh_xlate_android/build.sh', 'dm/gfx/tools/build_spirv_tools.sh', 'dm/third_party/zstd-zbic/build.sh', 'dm/peanuts/pack_worker/build.sh') }}
+          key: nxstage-${{ runner.os }}-${{ hashFiles('android/ondevice/build.sh', 'dm/gfx/tools/dmsh_xlate_android/build.sh', 'dm/gfx/tools/dmsh_xlate_android/build_spirv_tools.sh', 'dm/third_party/zstd-zbic/build.sh', 'dm/peanuts/pack_worker/build.sh') }}
 
       - name: The stage android/ondevice/build.sh makes
         run: |
