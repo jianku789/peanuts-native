@@ -118,6 +118,7 @@ public class Sheet extends AlertDialog.Builder {
         if (hasTitle) d.setTitle(title);   // the window's title, for TalkBack; Android's own title view stays hidden under the custom one
         PARTS.put(d, laid);
         d.create();
+        dev.peanuts.i18n.Zh.watch(d.getWindow() == null ? null : d.getWindow().getDecorView());   // ui-zh: the dialog's text views (title, message, list items, buttons) pass through the zh table
         buttonRow(d);
         Feel.dialog(d);   // a choice picked in the list clicks
         DialogInterface.OnKeyListener own = keys;

@@ -1,0 +1,215 @@
+# Peanuts Native Simplified-Chinese UI table (ui-zh branch).
+# One row per line: the exact English text as the app shows it, a TAB, the Chinese text.
+# Add a row to translate another label; a string with no row is shown in English as before.
+# Lines starting with # are ignored. Do not edit Java to add a translation.
+Settings	设置
+About	关于
+Home	主页
+Back	返回
+All	全部
+No	否
+On	开
+Off	关
+OK	确定
+Cancel	取消
+Done	完成
+Close	关闭
+Later	稍后
+Dismiss	知道了
+Retry	重试
+Refresh	刷新
+Search	搜索
+Find	查找
+Find a game	查找游戏
+Clear	清除
+Details	详情
+Delete	删除
+Remove	移除
+Add	添加
+Import	导入
+Get	获取
+Play	开始游戏
+Build	构建
+Build…	构建…
+Builds	构建
+Stop	停止
+Reset	重置
+Resume	继续
+Continue	继续
+Replace the pack?	替换游戏包？
+Install	安装
+Install the companion	安装双屏伴侣
+Installs after the build	构建完成后安装
+Installed: version	已安装版本：
+Available: version	可用版本：
+Installed	已安装
+Versions	版本
+Versions…	版本…
+Version	版本
+What's new	更新内容
+Changelog	更新日志
+Show older releases	显示旧版本
+Show the older version	显示旧版本
+Show it	显示
+Guide	指南
+Not now	稍后
+Try again	再试一次
+Try anyway	仍然尝试
+Try anyway?	仍然尝试？
+Go on anyway	仍然继续
+Build anyway	仍然构建
+Build anyway?	仍然构建？
+Build stopped	构建已停止
+Stop the build?	停止构建？
+Stop the build queue?	停止构建队列？
+Stop all	全部停止
+Building	构建中
+Build needed	需要构建
+Build 1 game?	构建 1 个游戏？
+Build all	全部构建
+Build all that need it	构建所有需要构建的
+Build kit	构建套件
+Build kits	构建套件
+Mod kits	Mod 套件
+Build destination	构建目标位置
+Build with it	使用它构建
+Build with update	使用更新构建
+Built	已构建
+Preparing shaders	正在准备着色器
+Starting	正在启动
+Up next	接下来
+Share log	分享日志
+Share build log	分享构建日志
+Build log of	构建日志
+Each step, the queue and what stopped.	每个步骤、队列及停止原因。
+Builds shows how far it is.	「构建」页面显示进度。
+Open Builds	打开「构建」页面
+Open the game page	打开游戏页面
+Game files	游戏文件
+Game data on it	其中的游戏数据
+Reset game data	重置游戏数据
+Delete the app's data?	删除应用数据？
+Delete the original dump?	删除原始转储文件夹？
+Delete the old file first…	请先删除旧文件…
+Delete the old game file first?	先删除旧游戏文件？
+Delete and import	删除并导入
+Import again	重新导入
+Import again?	重新导入？
+Import again…	重新导入…
+Import again with DLC	连同 DLC 重新导入
+Import pack…	导入游戏包…
+Imports the game files again first	先重新导入游戏文件
+Add a DLC folder	添加 DLC 文件夹
+Add a folder	添加文件夹
+Add a file…	添加文件…
+Add folder…	添加文件夹…
+Add keys	添加密钥
+Add keys…	添加密钥…
+Add to home screen	添加到主屏幕
+Add to queue	加入队列
+Add mod	添加 Mod
+Add cheats or mods	添加金手指或 Mod
+Get mods	获取 Mod
+Mods	Mod
+Order of the mods	Mod 顺序
+Install mod…	安装 Mod…
+Allow	允许
+Allow alarms	允许闹钟
+Allow build kit downloads	允许下载构建套件
+Allow file access	允许文件访问
+Keys	密钥
+Choose keys	选择密钥
+Pick your prod.keys	选择 prod.keys
+Keys loaded	密钥已加载
+add your prod.keys first	请先添加 prod.keys
+Firmware	固件
+Firmware and keys	固件和密钥
+Firmware added	固件已添加
+Choose firmware	选择固件
+Choose firmware…	选择固件…
+Pick your firmware folder	选择固件文件夹
+Pick your firmware zip	选择固件压缩包
+Folder	文件夹
+Dump folder	转储文件夹
+DLC	DLC
+DLC that goes in	要放入的 DLC
+Base	基础
+Companion	双屏伴侣
+Dual-screen companion	双屏伴侣
+Remove the companion?	移除双屏伴侣？
+Games without a companion	没有双屏伴侣的游戏
+Bottom screen	副屏
+Needs Bottom screen on.	需要开启副屏。
+Destination	目标位置
+Default location	默认位置
+Checking space…	正在检查空间…
+Choose	选择
+Choose another	选择其他
+Choose another picture	选择其他图片
+Use this picture	使用此图片
+Its files show here once it is built.	构建完成后，其文件会显示在这里。
+Switch 2 Edition	Switch 2 版
+Switch profile	切换配置文件
+In games, A is	在游戏中，A 键为
+Playing now	正在游玩
+Connected, not playing	已连接，未游玩
+Who's playing?	谁在玩？
+Player	玩家
+Players	玩家
+Continue as	继续为
+Played	已游玩
+Games you start here play as the user you pick.	在此启动的游戏将以你选择的用户身份运行。
+Set up	开始设置
+Set up again	重新设置
+Setting up Peanuts Native	正在设置 Peanuts Native
+Setting up	正在设置
+All set. Try it.	设置完成，试一试。
+Plays your own Switch games natively on this device.	在此设备上原生运行你自己的 Switch 游戏。
+Your games stay as they are	你的游戏保持不变
+Your files have an update this app does not build	你的文件有新版本，但此应用无法构建
+Turn off the saves folder?	关闭存档文件夹？
+Turn off the frontend folder?	关闭前端文件夹？
+Saves folder out of reach	存档文件夹无法访问
+File gone	文件已丢失
+Free up space	清理空间
+Looking in	正在查看
+Checking your games.	正在检查你的游戏。
+Solid	纯色
+Frame	边框
+Hide notes	隐藏注释
+How should the in-game menus look?	游戏内菜单外观如何？
+What Peanuts keeps for this controller	Peanuts 为此控制器保存的内容
+Test every button	测试每个按键
+Press A	按 A
+Pause the game	暂停游戏
+The game stopped	游戏已停止
+Search settings	搜索设置
+On this phone	此手机上
+Website	网站
+Keys, firmware and folders stay on this device.	密钥、固件和文件夹仅保存在此设备上。
+This phone's GPU is	此手机的 GPU 为
+This source has no driver zips in its releases.	此来源的发布中没有驱动压缩包。
+Waiting: the phone is hot	等待中：手机过热
+Do not unplug	请勿连接中断
+Motion	体感
+Haptics	振动
+Overnight	夜间
+Only while charging	仅在充电时
+Open settings	打开设置
+Miis	Mii
+New Mii	新建 Mii
+Library	游戏库
+Ready	就绪
+Not ready	未就绪
+Ready, with limits	就绪（有限制）
+Not Supported Yet	暂不支持
+Remove from yours	从你的列表中移除
+Remove from the queue?	从队列中移除？
+Rests in the centre.	居中放置。
+Home view	主页视图
+Dump folders need it, .nup files do not.	转储文件夹需要它，.nup 文件不需要。
+The notes of this version are on its release page.	此版本的说明在其发布页面上。
+Found:	已找到：
+Goes in:	放入位置：
+Added by you:	由你添加：
+For another version	用于其他版本
